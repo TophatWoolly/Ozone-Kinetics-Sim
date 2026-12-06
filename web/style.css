@@ -1,0 +1,737 @@
+/* Classic 1995-1998 Scientific Workstation UI (Flat Navy + Crisp 3D Silver Chrome) */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  border-radius: 0 !important;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  background-color: #C0C0C0;
+  color: #000000;
+  font-family: "MS Sans Serif", "Tahoma", "Segoe UI", Arial, sans-serif;
+  font-size: 11px;
+  line-height: 1.3;
+  overflow: hidden;
+}
+
+.hidden {
+  display: none !important;
+}
+
+.mono-text,
+.mono-input,
+.mono-tiny {
+  font-family: "Courier New", monospace;
+  font-size: 11px;
+}
+
+.mono-tiny {
+  font-size: 10px;
+}
+
+/* Full-Viewport Workstation Frame */
+.win98-window {
+  display: flex;
+  flex-direction: column;
+  width: 100vw;
+  height: 100vh;
+  margin: 0;
+  background-color: #C0C0C0;
+  border: 2px solid #808080;
+  padding: 2px;
+}
+
+/* 1. Classic Solid Navy Title Bar (No cyan gradient, no fake window buttons) */
+.title-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background-color: #000080;
+  color: #FFFFFF;
+  padding: 2px 6px;
+  height: 22px;
+  flex-shrink: 0;
+  user-select: none;
+}
+
+.title-bar-left {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.title-bar-text {
+  font-weight: bold;
+  font-size: 11px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* 2. Lean Action Toolbar + Progress Tracker */
+.toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  background-color: #C0C0C0;
+  border-top: 1px solid #FFFFFF;
+  border-bottom: 1px solid #808080;
+  padding: 2px 4px;
+  flex-shrink: 0;
+}
+
+.toolbar-buttons {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+}
+
+.tb-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-width: 56px;
+  height: 36px;
+  padding: 2px 6px;
+  background-color: #C0C0C0;
+  color: #000000;
+  font-family: inherit;
+  font-size: 11px;
+  border: 1px solid transparent;
+  cursor: pointer;
+}
+
+.tb-btn:hover {
+  border-top: 1px solid #FFFFFF;
+  border-left: 1px solid #FFFFFF;
+  border-right: 1px solid #808080;
+  border-bottom: 1px solid #808080;
+}
+
+.tb-btn:active {
+  border-top: 1px solid #808080;
+  border-left: 1px solid #808080;
+  border-right: 1px solid #FFFFFF;
+  border-bottom: 1px solid #FFFFFF;
+  padding: 3px 5px 1px 7px;
+}
+
+.tb-sep {
+  display: inline-block;
+  width: 2px;
+  height: 30px;
+  margin: 0 3px;
+  border-left: 1px solid #808080;
+  border-right: 1px solid #FFFFFF;
+}
+
+.icon-slot {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+}
+
+/* Classic Segmented Progress Bar */
+.progress-panel {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 4px;
+  flex-shrink: 0;
+}
+
+.progress-track {
+  width: 120px;
+  height: 14px;
+  background-color: #FFFFFF;
+  border-top: 2px solid #404040;
+  border-left: 2px solid #404040;
+  border-right: 2px solid #FFFFFF;
+  border-bottom: 2px solid #FFFFFF;
+  padding: 1px;
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  background: repeating-linear-gradient(
+    90deg,
+    #000080 0px,
+    #000080 7px,
+    #FFFFFF 7px,
+    #FFFFFF 9px
+  );
+}
+
+/* Error Banner */
+.error-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  background-color: #FFFFE1;
+  color: #800000;
+  border-bottom: 1px solid #808080;
+  padding: 4px 8px;
+  font-weight: bold;
+  flex-shrink: 0;
+}
+
+/* 3. Main Split Workspace */
+.workspace {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  margin-top: 2px;
+  border-top: 2px solid #404040;
+  border-left: 2px solid #404040;
+  border-right: 2px solid #FFFFFF;
+  border-bottom: 2px solid #FFFFFF;
+  background-color: #C0C0C0;
+}
+
+/* Left Parameter Inspector (280px fixed) */
+.inspector {
+  width: 280px;
+  flex-shrink: 0;
+  background-color: #C0C0C0;
+  border-right: 2px solid #808080;
+  padding: 6px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.win-group {
+  border: 1px solid #808080;
+  outline: 1px solid #FFFFFF;
+  margin: 0;
+  padding: 5px 6px 6px 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.win-group legend {
+  padding: 0 4px;
+  color: #000000;
+  font-size: 11px;
+}
+
+.field-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.field-row label {
+  white-space: nowrap;
+}
+
+.win-select,
+.mono-input {
+  background-color: #FFFFFF;
+  color: #000000;
+  border-top: 2px solid #404040;
+  border-left: 2px solid #404040;
+  border-right: 2px solid #FFFFFF;
+  border-bottom: 2px solid #FFFFFF;
+  padding: 1px 4px;
+  height: 20px;
+}
+
+.field-row .win-select,
+.field-row .mono-input {
+  width: 142px;
+}
+
+.field-row .num-sm {
+  width: 78px;
+  text-align: right;
+}
+
+.dual-input {
+  display: flex;
+  gap: 3px;
+  width: 142px;
+}
+
+.dual-input .mono-input {
+  width: 50%;
+}
+
+.slider-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.win-slider {
+  flex: 1;
+  -webkit-appearance: none;
+  appearance: none;
+  height: 6px;
+  background: #FFFFFF;
+  border-top: 1px solid #404040;
+  border-left: 1px solid #404040;
+  border-right: 1px solid #FFFFFF;
+  border-bottom: 1px solid #FFFFFF;
+  margin: 4px 0;
+}
+
+.win-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 11px;
+  height: 18px;
+  background: #C0C0C0;
+  border-top: 2px solid #FFFFFF;
+  border-left: 2px solid #FFFFFF;
+  border-right: 2px solid #404040;
+  border-bottom: 2px solid #404040;
+  cursor: pointer;
+}
+
+.win-slider::-moz-range-thumb {
+  width: 11px;
+  height: 18px;
+  background: #C0C0C0;
+  border-top: 2px solid #FFFFFF;
+  border-left: 2px solid #FFFFFF;
+  border-right: 2px solid #404040;
+  border-bottom: 2px solid #404040;
+  cursor: pointer;
+}
+
+.check-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px 6px;
+}
+
+.win-check {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  cursor: pointer;
+}
+
+.win-btn {
+  background-color: #C0C0C0;
+  color: #000000;
+  font-family: inherit;
+  font-size: 11px;
+  padding: 3px 10px;
+  border-top: 2px solid #FFFFFF;
+  border-left: 2px solid #FFFFFF;
+  border-right: 2px solid #404040;
+  border-bottom: 2px solid #404040;
+  cursor: pointer;
+}
+
+.win-btn:active {
+  border-top: 2px solid #404040;
+  border-left: 2px solid #404040;
+  border-right: 2px solid #FFFFFF;
+  border-bottom: 2px solid #FFFFFF;
+}
+
+.win-btn:focus {
+  outline: 1px dotted #000000;
+  outline-offset: -4px;
+}
+
+.run-btn-wrap {
+  padding-top: 2px;
+}
+
+.win-btn-default {
+  width: 100%;
+  height: 26px;
+  font-weight: bold;
+  outline: 1px solid #000000;
+}
+
+/* Right Multi-Tab Workspace */
+.tab-workspace {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 6px 6px 4px 6px;
+  background-color: #C0C0C0;
+}
+
+.tab-strip {
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  padding-left: 2px;
+  flex-shrink: 0;
+}
+
+.tab-btn {
+  background-color: #C0C0C0;
+  color: #000000;
+  font-family: inherit;
+  font-size: 11px;
+  padding: 4px 10px;
+  border-top: 2px solid #FFFFFF;
+  border-left: 2px solid #FFFFFF;
+  border-right: 2px solid #404040;
+  border-bottom: none;
+  cursor: pointer;
+  margin-bottom: 0;
+}
+
+.tab-btn.active {
+  padding-top: 5px;
+  padding-bottom: 6px;
+  margin-bottom: -2px;
+  position: relative;
+  z-index: 2;
+  font-weight: bold;
+  border-bottom: 2px solid #C0C0C0;
+}
+
+.tab-body {
+  flex: 1;
+  min-height: 0;
+  background-color: #C0C0C0;
+  border-top: 2px solid #FFFFFF;
+  border-left: 2px solid #FFFFFF;
+  border-right: 2px solid #404040;
+  border-bottom: 2px solid #404040;
+  padding: 6px;
+  display: flex;
+  flex-direction: column;
+}
+
+.tab-panel {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.dual-plots {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  gap: 6px;
+}
+
+.plot-box {
+  background-color: #FFFFFF;
+  border-top: 2px solid #404040;
+  border-left: 2px solid #404040;
+  border-right: 2px solid #FFFFFF;
+  border-bottom: 2px solid #FFFFFF;
+  min-height: 220px;
+  position: relative;
+}
+
+.plot-lg {
+  flex: 1;
+  min-height: 260px;
+}
+
+.plot-half {
+  flex: 1;
+  min-width: 0;
+}
+
+.metrics-strip {
+  background-color: #FFFFFF;
+  border-top: 2px solid #404040;
+  border-left: 2px solid #404040;
+  border-right: 2px solid #FFFFFF;
+  border-bottom: 2px solid #FFFFFF;
+  padding: 4px 6px;
+  flex-shrink: 0;
+}
+
+.table-box {
+  background-color: #FFFFFF;
+  border-top: 2px solid #404040;
+  border-left: 2px solid #404040;
+  border-right: 2px solid #FFFFFF;
+  border-bottom: 2px solid #FFFFFF;
+  overflow: auto;
+  max-height: 175px;
+  flex-shrink: 0;
+}
+
+.table-full {
+  flex: 1;
+  max-height: none;
+}
+
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: "Courier New", monospace;
+  font-size: 11px;
+  color: #000000;
+}
+
+.data-table th {
+  position: sticky;
+  top: 0;
+  background-color: #C0C0C0;
+  font-family: "MS Sans Serif", "Tahoma", Arial, sans-serif;
+  font-weight: bold;
+  text-align: left;
+  padding: 3px 6px;
+  border-top: 1px solid #FFFFFF;
+  border-left: 1px solid #FFFFFF;
+  border-right: 1px solid #808080;
+  border-bottom: 1px solid #404040;
+  white-space: nowrap;
+}
+
+.data-table td {
+  padding: 3px 6px;
+  border-right: 1px solid #D0D0D0;
+  border-bottom: 1px solid #D0D0D0;
+  white-space: nowrap;
+}
+
+.data-table tbody tr:hover {
+  background-color: #000080;
+  color: #FFFFFF;
+}
+
+/* 4. Status Bar */
+.status-bar {
+  display: flex;
+  gap: 3px;
+  padding-top: 3px;
+  flex-shrink: 0;
+}
+
+.status-cell {
+  background-color: #C0C0C0;
+  border-top: 1px solid #808080;
+  border-left: 1px solid #808080;
+  border-right: 1px solid #FFFFFF;
+  border-bottom: 1px solid #FFFFFF;
+  padding: 2px 6px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.status-wide {
+  flex: 1;
+}
+/* Live 14-Layer Atmosphere & Surface UV Radiometer */
+.atm-controls-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.atm-btn-group {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.win-btn-sm {
+  padding: 2px 8px;
+  height: 22px;
+}
+
+.atm-inline-lbl {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: 4px;
+}
+
+.atm-speed-sel {
+  width: 68px !important;
+}
+
+.atm-sliders-rack {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 5px;
+  flex-shrink: 0;
+}
+
+.atm-slider-card {
+  border: 1px solid #808080;
+  outline: 1px solid #FFFFFF;
+  padding: 3px 5px;
+  background-color: #C0C0C0;
+  min-width: 0;
+}
+
+.atm-slider-hdr {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 4px;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.atm-val {
+  font-size: 10px;
+}
+
+.atm-slider-card .win-slider {
+  margin: 2px 0 1px 0;
+}
+
+.atm-main-grid {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  gap: 6px;
+  overflow: hidden;
+}
+
+.atm-canvas-wrap {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  border-top: 2px solid #404040;
+  border-left: 2px solid #404040;
+  border-right: 2px solid #FFFFFF;
+  border-bottom: 2px solid #FFFFFF;
+  background-color: #060B1E;
+}
+
+.atm-canvas-wrap canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: crosshair;
+}
+
+.uv-detector-panel {
+  width: 270px;
+  flex-shrink: 0;
+  min-height: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 4px;
+  background-color: #C0C0C0;
+  border-top: 2px solid #FFFFFF;
+  border-left: 2px solid #FFFFFF;
+  border-right: 2px solid #404040;
+  border-bottom: 2px solid #404040;
+}
+
+.uv-detector-title {
+  background-color: #000080;
+  color: #FFFFFF;
+  font-weight: bold;
+  padding: 2px 4px;
+  text-align: center;
+  font-size: 10px;
+  flex-shrink: 0;
+}
+
+.uv-lamp {
+  text-align: center;
+  font-weight: bold;
+  font-size: 10px;
+  padding: 2px 4px;
+  flex-shrink: 0;
+  border-top: 2px solid #404040;
+  border-left: 2px solid #404040;
+  border-right: 2px solid #FFFFFF;
+  border-bottom: 2px solid #FFFFFF;
+}
+
+.lamp-normal { background-color: #008000; color: #FFFFFF; }
+.lamp-elevated { background-color: #FFFF00; color: #000000; }
+.lamp-hole { background-color: #FF6600; color: #FFFFFF; }
+.lamp-extreme { background-color: #CC0000; color: #FFFFFF; }
+
+.uv-readout-grid {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 1px 6px;
+  font-size: 10px;
+  line-height: 1.25;
+  background-color: #000000;
+  color: #00FF66;
+  padding: 4px 6px;
+  flex-shrink: 0;
+  border-top: 2px solid #404040;
+  border-left: 2px solid #404040;
+  border-right: 2px solid #FFFFFF;
+  border-bottom: 2px solid #FFFFFF;
+}
+
+.uv-readout-grid strong {
+  text-align: right;
+  font-weight: normal;
+}
+
+.uv-meter-label {
+  color: #000000;
+  line-height: 1.1;
+  flex-shrink: 0;
+}
+
+.uv-meter-track {
+  height: 10px;
+  flex-shrink: 0;
+  background-color: #FFFFFF;
+  border-top: 2px solid #404040;
+  border-left: 2px solid #404040;
+  border-right: 2px solid #FFFFFF;
+  border-bottom: 2px solid #FFFFFF;
+  padding: 1px;
+}
+
+.uv-meter-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #008000 0%, #CCCC00 45%, #FF6600 72%, #CC0000 100%);
+}
+
+.uv-strip-wrap {
+  flex: 1;
+  min-height: 64px;
+  overflow: hidden;
+  background-color: #FFFFFF;
+  border-top: 2px solid #404040;
+  border-left: 2px solid #404040;
+  border-right: 2px solid #FFFFFF;
+  border-bottom: 2px solid #FFFFFF;
+}
+
+.uv-strip-wrap canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}

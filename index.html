@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Stratospheric Ozone Kinetics Workbench</title>
+  <link data-trunk rel="rust" />
+  <link data-trunk rel="css" href="web/style.css" />
+  <link data-trunk rel="copy-file" href="web/icons.js" />
+  <link data-trunk rel="copy-file" href="web/app.js" />
+  <link data-trunk rel="copy-file" href="web/live_atmosphere.js" />
+  <script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
+</head>
+<body>
+  <div class="win98-window" id="app-window">
+    <!-- 1. Classic Flat Title Bar -->
+    <header class="title-bar">
+      <div class="title-bar-left">
+        <span class="icon-slot" data-icon="titlebar" aria-hidden="true"></span>
+        <span class="title-bar-text">Stratospheric Ozone Kinetics Workbench</span>
+      </div>
+    </header>
+
+    <!-- 2. Lean Action Toolbar + Progress Tracker -->
+    <div class="toolbar" role="toolbar" aria-label="Simulation Controls">
+      <div class="toolbar-buttons">
+        <button type="button" class="tb-btn" data-action="run" title="Run Active Simulation">
+          <span class="icon-slot" data-icon="run"></span><span>Run</span>
+        </button>
+        <button type="button" class="tb-btn" data-action="reset" title="Reset Parameters to Active Preset">
+          <span class="icon-slot" data-icon="reset"></span><span>Reset</span>
+        </button>
+        <span class="tb-sep" aria-hidden="true"></span>
+        <button type="button" class="tb-btn" data-action="export:csv" title="Export Active Dataset as CSV">
+          <span class="icon-slot" data-icon="exportCsv"></span><span>Export CSV</span>
+        </button>
+        <button type="button" class="tb-btn" data-action="export:png" title="Save Active Plot as High-DPI PNG">
+          <span class="icon-slot" data-icon="savePlot"></span><span>Save PNG</span>
+        </button>
+        <button type="button" class="tb-btn" data-action="export:svg" title="Save Active Plot as Vector SVG">
+          <span class="icon-slot" data-icon="savePlot"></span><span>Save SVG</span>
+        </button>
+        <button type="button" class="tb-btn" data-action="export:latex" title="Export LaTeX Table (.tex)">
+          <span class="icon-slot" data-icon="latex"></span><span>LaTeX Table</span>
+        </button>
+      </div>
+
+      <!-- Live Init & Solver Progress Tracker -->
+      <div class="progress-panel" aria-live="polite">
+        <span id="progress-label" class="mono-text">Boot (1/6)</span>
+        <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="16">
+          <div id="progress-bar-fill" class="progress-fill" style="width: 16%;"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Error Strip (hidden unless an error occurs) -->
+    <div id="error-banner" class="error-banner hidden" role="alert">
+      <span id="error-text"></span>
+      <button type="button" id="btn-error-dismiss" class="win-btn">OK</button>
+    </div>
+
+    <!-- 3. Main Split Workspace -->
+    <main class="workspace">
+      <!-- Left Parameter Inspector -->
+      <aside class="inspector" aria-label="Parameter Inspector">
+        <fieldset class="win-group">
+          <legend>Reactor Conditions</legend>
+          <div class="field-row">
+            <label for="input-preset">Preset:</label>
+            <select id="input-preset" class="win-select">
+              <option value="EqualCatalystBenchmark">Equal Benchmark (240 K)</option>
+              <option value="LowerStratosphere20km">Lower Strat. (20 km, 217 K)</option>
+              <option value="MidStratosphere30km" selected>Mid Strat. (30 km, 227 K)</option>
+              <option value="UpperStratosphere40km">Upper Strat. (40 km, 250 K)</option>
+            </select>
+          </div>
+          <div class="field-row">
+            <label for="input-mode">Mode:</label>
+            <select id="input-mode" class="win-select">
+              <option value="ClosedBatch">Closed Batch</option>
+              <option value="DaytimePhotolytic" selected>Daytime Photolytic</option>
+            </select>
+          </div>
+          <div class="field-row">
+            <label for="input-temp">Temp T (K):</label>
+            <input type="number" id="input-temp" class="mono-input num-sm" min="180" max="320" step="1" value="227" />
+          </div>
+          <div class="slider-row">
+            <span class="mono-tiny">200</span>
+            <input type="range" id="input-temp-slider" class="win-slider" min="200" max="270" step="1" value="227" />
+            <span class="mono-tiny">270</span>
+          </div>
+          <div class="field-row">
+            <label for="input-t-end">Duration t (s):</label>
+            <input type="text" id="input-t-end" class="mono-input" value="43200" />
+          </div>
+          <div class="field-row">
+            <label for="input-j3">J3 (s&#8315;&sup1;):</label>
+            <input type="text" id="input-j3" class="mono-input" value="8.0e-4" />
+          </div>
+          <div class="field-row">
+            <label for="input-m">[M] (cm&#8315;&sup3;):</label>
+            <input type="text" id="input-m" class="mono-input" value="3.8e17" />
+          </div>
+          <div class="field-row">
+            <label for="input-o2">[O2] (cm&#8315;&sup3;):</label>
+            <input type="text" id="input-o2" class="mono-input" value="7.98e16" />
+          </div>
+        </fieldset>
+
+        <fieldset class="win-group">
+          <legend>Initial Concentrations (molec/cm&sup3;)</legend>
+          <div class="field-row">
+            <label for="input-o3">[O3]0:</label>
+            <input type="text" id="input-o3" class="mono-input" value="3.0e12" />
+          </div>
+          <div class="field-row">
+            <label for="input-o">[O]0:</label>
+            <input type="text" id="input-o" class="mono-input" value="8.0e7" />
+          </div>
+          <div class="field-row">
+            <label for="input-no">[NOx]0:</label>
+            <input type="text" id="input-no" class="mono-input" value="3.5e9" />
+          </div>
+          <div class="field-row">
+            <label for="input-cl">[ClOx]0:</label>
+            <input type="text" id="input-cl" class="mono-input" value="2.5e8" />
+          </div>
+          <div class="field-row">
+            <label for="input-br">[BrOx]0:</label>
+            <input type="text" id="input-br" class="mono-input" value="8.0e6" />
+          </div>
+          <div class="field-row">
+            <label for="input-bench-x0">Bench [X]0:</label>
+            <input type="text" id="input-bench-x0" class="mono-input" value="1.0e9" />
+          </div>
+        </fieldset>
+
+        <fieldset class="win-group">
+          <legend>Catalyst Toggles</legend>
+          <div class="check-grid">
+            <label class="win-check"><input type="checkbox" id="flag-chapman" checked /> Chapman (O+O3)</label>
+            <label class="win-check"><input type="checkbox" id="flag-nox" checked /> NOx Cycle</label>
+            <label class="win-check"><input type="checkbox" id="flag-clox" checked /> ClOx Cycle</label>
+            <label class="win-check"><input type="checkbox" id="flag-brox" checked /> BrOx Cycle</label>
+          </div>
+        </fieldset>
+
+        <fieldset class="win-group">
+          <legend>Solver Settings &amp; Options</legend>
+          <div class="field-row">
+            <label for="input-rtol">rtol / atol:</label>
+            <div class="dual-input">
+              <input type="text" id="input-rtol" class="mono-input" value="1e-7" />
+              <input type="text" id="input-atol" class="mono-input" value="1e-6" />
+            </div>
+          </div>
+          <div class="field-row">
+            <label for="input-max-steps">Max Steps:</label>
+            <input type="number" id="input-max-steps" class="mono-input num-sm" min="500" max="200000" step="500" value="50000" />
+          </div>
+          <div class="field-row">
+            <label for="input-ssa-family">SSA Family:</label>
+            <select id="input-ssa-family" class="win-select">
+              <option value="NOx">NOx (NO2)</option>
+              <option value="ClOx" selected>ClOx (ClO)</option>
+              <option value="BrOx">BrOx (BrO)</option>
+            </select>
+          </div>
+          <div class="field-row">
+            <label for="input-ssa-scale">SSA Axis:</label>
+            <select id="input-ssa-scale" class="win-select">
+              <option value="log" selected>Log Time (s)</option>
+              <option value="linear">Linear Time (s)</option>
+            </select>
+          </div>
+          <div class="field-row">
+            <label for="input-units">Rate Units:</label>
+            <select id="input-units" class="win-select">
+              <option value="molec" selected>cm&sup3; molec&#8315;&sup1; s&#8315;&sup1;</option>
+              <option value="molar">M&#8315;&sup1; s&#8315;&sup1;</option>
+            </select>
+          </div>
+        </fieldset>
+
+        <div class="run-btn-wrap">
+          <button type="button" id="btn-run-main" class="win-btn win-btn-default" data-action="run">
+            Run Simulation
+          </button>
+        </div>
+      </aside>
+
+      <!-- Right Multi-Tab Workspace -->
+      <section class="tab-workspace" aria-label="Simulation Results">
+        <div class="tab-strip" role="tablist">
+          <button type="button" class="tab-btn" role="tab" data-tab="atmosphere" aria-selected="false">Live Atmosphere &amp; UV</button>
+          <button type="button" class="tab-btn" role="tab" data-tab="benchmark" aria-selected="false">Isolated Benchmark</button>
+          <button type="button" class="tab-btn active" role="tab" data-tab="competition" aria-selected="true">Multi-Catalyst Competition</button>
+          <button type="button" class="tab-btn" role="tab" data-tab="ssa" aria-selected="false">SSA vs Exact ODE</button>
+          <button type="button" class="tab-btn" role="tab" data-tab="arrhenius" aria-selected="false">Arrhenius &amp; RDS Sweep</button>
+          <button type="button" class="tab-btn" role="tab" data-tab="jpl" aria-selected="false">JPL Rate Table</button>
+        </div>
+
+        <div class="tab-body">
+          <!-- Tab 0: Live 14-Layer Atmosphere & Surface UV Detector -->
+          <div id="panel-atmosphere" class="tab-panel hidden" role="tabpanel">
+            <div class="atm-controls-bar">
+              <div class="atm-btn-group">
+                <button type="button" id="atm-btn-play" class="win-btn win-btn-sm">Play Live</button>
+                <button type="button" id="atm-btn-step" class="win-btn win-btn-sm">+1 Day</button>
+                <button type="button" id="atm-btn-reset" class="win-btn win-btn-sm">Reset</button>
+                <label class="atm-inline-lbl">Speed:
+                  <select id="atm-speed" class="win-select atm-speed-sel">
+                    <option value="0.5">0.5 d/s</option>
+                    <option value="2" selected>2 d/s</option>
+                    <option value="5">5 d/s</option>
+                    <option value="15">15 d/s</option>
+                  </select>
+                </label>
+              </div>
+              <div class="atm-btn-group">
+                <button type="button" id="atm-preset-1950" class="win-btn win-btn-sm">1950 Baseline</button>
+                <button type="button" id="atm-preset-chapman" class="win-btn win-btn-sm">Chapman Only</button>
+                <button type="button" id="atm-preset-cfc" class="win-btn win-btn-sm">CFC Peak</button>
+                <button type="button" id="atm-preset-halon" class="win-btn win-btn-sm">Severe Halon</button>
+              </div>
+            </div>
+
+            <div class="atm-sliders-rack">
+              <div class="atm-slider-card">
+                <div class="atm-slider-hdr">
+                  <span id="atm-lbl-n">N @22km:</span>
+                  <strong id="atm-val-n" class="mono-text atm-val">1.0x | 2.00e9 cm&#8315;&sup3;</strong>
+                </div>
+                <input type="range" id="atm-slider-n" class="win-slider" min="0" max="15" step="0.1" value="1.0" />
+              </div>
+              <div class="atm-slider-card">
+                <div class="atm-slider-hdr">
+                  <span id="atm-lbl-cl">Cl @22km:</span>
+                  <strong id="atm-val-cl" class="mono-text atm-val">1.0x | 1.30e8 cm&#8315;&sup3;</strong>
+                </div>
+                <input type="range" id="atm-slider-cl" class="win-slider" min="0" max="20" step="0.1" value="1.0" />
+              </div>
+              <div class="atm-slider-card">
+                <div class="atm-slider-hdr">
+                  <span id="atm-lbl-br">Br @22km:</span>
+                  <strong id="atm-val-br" class="mono-text atm-val">1.0x | 1.40e7 cm&#8315;&sup3;</strong>
+                </div>
+                <input type="range" id="atm-slider-br" class="win-slider" min="0" max="25" step="0.1" value="1.0" />
+              </div>
+              <div class="atm-slider-card">
+                <div class="atm-slider-hdr">
+                  <span id="atm-lbl-solar">UV @22km:</span>
+                  <strong id="atm-val-solar" class="mono-text atm-val">1.00x | J3 4.5e-4/s</strong>
+                </div>
+                <input type="range" id="atm-slider-solar" class="win-slider" min="0.5" max="1.5" step="0.05" value="1.0" />
+              </div>
+            </div>
+
+            <div class="atm-main-grid">
+              <div class="atm-canvas-wrap">
+                <canvas id="atm-canvas"></canvas>
+              </div>
+
+              <div class="uv-detector-panel">
+                <div class="uv-detector-title">SURFACE UV RADIOMETER (0 km)</div>
+                <div id="uv-hazard-lamp" class="uv-lamp mono-text lamp-normal">NORMAL</div>
+                <div class="uv-readout-grid mono-text">
+                  <span>Sim Clock:</span><strong id="uv-day">Day 0.0</strong>
+                  <span>Ozone Column:</span><strong id="uv-du">300.0 DU</strong>
+                  <span>UV Index:</span><strong id="uv-index">7.00</strong>
+                  <span>Erythemal UV-B:</span><strong id="uv-mw">175.0 mW/m²</strong>
+                  <span>DNA Damage:</span><strong id="uv-dna">1.00x</strong>
+                  <span>UV-C (254nm):</span><strong id="uv-uvc">0.0000% (Blocked)</strong>
+                </div>
+                <div class="uv-meter-label mono-tiny">Surface UV-B Intensity (0 – 20+ UVI)</div>
+                <div class="uv-meter-track">
+                  <div id="uv-meter-fill" class="uv-meter-fill" style="width: 35%;"></div>
+                </div>
+                <div class="uv-strip-wrap">
+                  <canvas id="uv-strip-canvas"></canvas>
+                </div>
+              </div>
+            </div>
+
+            <div id="atm-layer-info" class="metrics-strip mono-text">
+              Click any altitude layer (0–56 km) to inspect live temperature, [O3], and dominant catalytic sink.
+            </div>
+          </div>
+          <!-- Tab 1: Isolated Benchmark -->
+          <div id="panel-benchmark" class="tab-panel hidden" role="tabpanel">
+            <div id="plot-benchmark" class="plot-box plot-lg"></div>
+            <div class="table-box">
+              <table id="table-benchmark" class="data-table">
+                <thead>
+                  <tr>
+                    <th>Pathway</th>
+                    <th>t&#8321;/&#8322; (s)</th>
+                    <th>O3 Depleted (%)</th>
+                    <th>Speedup vs Chapman</th>
+                    <th>Depletion Ratio</th>
+                    <th>Steps</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Tab 2: Multi-Catalyst Competition -->
+          <div id="panel-competition" class="tab-panel" role="tabpanel">
+            <div class="dual-plots">
+              <div id="plot-comp-yields" class="plot-box plot-half"></div>
+              <div id="plot-comp-species" class="plot-box plot-half"></div>
+            </div>
+            <div class="table-box">
+              <table id="table-competition" class="data-table">
+                <thead>
+                  <tr>
+                    <th>Pathway</th>
+                    <th>Cumulative Branching Yield (&Phi;&#7522;)</th>
+                    <th>Share (%)</th>
+                    <th>Final Species Summary</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Tab 3: SSA vs Exact ODE -->
+          <div id="panel-ssa" class="tab-panel hidden" role="tabpanel">
+            <div id="ssa-metrics" class="metrics-strip mono-text">Run SSA Audit to inspect pre-steady-state induction window.</div>
+            <div class="dual-plots">
+              <div id="plot-ssa-conc" class="plot-box plot-half"></div>
+              <div id="plot-ssa-err" class="plot-box plot-half"></div>
+            </div>
+          </div>
+
+          <!-- Tab 4: Arrhenius & RDS Sweep -->
+          <div id="panel-arrhenius" class="tab-panel hidden" role="tabpanel">
+            <div id="plot-arrhenius" class="plot-box plot-lg"></div>
+            <div class="table-box">
+              <table id="table-arrhenius" class="data-table">
+                <thead>
+                  <tr>
+                    <th>Catalytic Cycle</th>
+                    <th>Apparent E&#8336; (kJ/mol)</th>
+                    <th>Linear Fit R&sup2;</th>
+                    <th>RDS at 200 K</th>
+                    <th>RDS at 270 K</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Tab 5: JPL Rate Table -->
+          <div id="panel-jpl" class="tab-panel hidden" role="tabpanel">
+            <div class="metrics-strip mono-text">
+              NASA JPL Bimolecular Rate Parameters evaluated at T = <span id="jpl-temp-label">227.0</span> K
+              &nbsp;|&nbsp; R = 8.314462618 J mol&#8315;&sup1; K&#8315;&sup1;
+              &nbsp;|&nbsp; N&#8336; = 6.02214076&times;10&sup2;&sup3; mol&#8315;&sup1;
+            </div>
+            <div class="table-box table-full">
+              <table id="table-jpl" class="data-table">
+                <thead>
+                  <tr>
+                    <th>#</th>
+                    <th>Family</th>
+                    <th>Elementary Reaction</th>
+                    <th>A (cm&sup3; molec&#8315;&sup1; s&#8315;&sup1;)</th>
+                    <th>E/R (K)</th>
+                    <th>E&#8336; (kJ/mol)</th>
+                    <th>k(T) [cm&sup3; molec&#8315;&sup1; s&#8315;&sup1;]</th>
+                    <th>k(T) [M&#8315;&sup1; s&#8315;&sup1;]</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- 4. Status Bar -->
+    <footer class="status-bar">
+      <div class="status-cell status-wide mono-text" id="status-solver">Init (1/6): Starting bootloader...</div>
+      <div class="status-cell mono-text" id="status-mass">Max &Delta;[X]/X0: --</div>
+      <div class="status-cell mono-text" id="status-engine">JPL Eval. 19/20 | Init (1/6)</div>
+    </footer>
+  </div>
+
+  <!-- Inline Boot Watchdog: reports script/WASM errors visibly instead of hanging -->
+  <script>
+    (function () {
+      window.__ozoneBoot = {
+        appStarted: false,
+        setProgress: function (step, total, label, detail) {
+          var pct = Math.max(0, Math.min(100, Math.round((step / total) * 100)));
+          var lbl = document.getElementById("progress-label");
+          var fill = document.getElementById("progress-bar-fill");
+          var status = document.getElementById("status-solver");
+          var eng = document.getElementById("status-engine");
+          if (lbl) lbl.textContent = label + " (" + step + "/" + total + ")";
+          if (fill) {
+            fill.style.width = pct + "%";
+            if (fill.parentElement) fill.parentElement.setAttribute("aria-valuenow", String(pct));
+          }
+          if (status && detail) status.textContent = detail;
+          if (eng) eng.textContent = "JPL Eval. 19/20 | " + label + " (" + step + "/" + total + ")";
+        },
+        fail: function (msg) {
+          var banner = document.getElementById("error-banner");
+          var text = document.getElementById("error-text");
+          var status = document.getElementById("status-solver");
+          var eng = document.getElementById("status-engine");
+          if (text) text.textContent = msg;
+          if (banner) banner.classList.remove("hidden");
+          if (status) status.textContent = "Initialization halted: " + msg;
+          if (eng) eng.textContent = "JPL Eval. 19/20 | Boot Error";
+        }
+      };
+
+      window.addEventListener("error", function (e) {
+        var detail = (e && e.message) ? e.message : "Script error loading module.";
+        window.__ozoneBoot.fail(detail);
+      });
+
+      window.addEventListener("unhandledrejection", function (e) {
+        var reason = (e && e.reason) ? String(e.reason) : "Unhandled promise rejection.";
+        window.__ozoneBoot.fail(reason);
+      });
+
+      window.setTimeout(function () {
+        if (!window.__ozoneBoot.appStarted) {
+          window.__ozoneBoot.fail("app.js failed to load within 5s. Verify web/app.js and web/icons.js exist and restart `trunk serve`.");
+        }
+      }, 5000);
+    })();
+  </script>
+
+  <script type="module" src="./app.js"
+    onerror="window.__ozoneBoot && window.__ozoneBoot.fail('Failed to fetch ./app.js (404). Make sure index.html uses copy-file for web/app.js and web/icons.js.');"></script>
+</body>
+</html>
